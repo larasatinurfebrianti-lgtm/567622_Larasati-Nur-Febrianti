@@ -1,0 +1,109 @@
+#include <iostream>
+
+using namespace std;
+
+// Fungsi untuk sorting array menggunakan bubble sort 
+void bubble_sort(int data[], int s) {
+    for (int i = 0; i < s - 1; i++) {
+        for (int j = s - 1; j > i; j--) {
+            if (data[j] < data[j - 1]) {
+                // Swap
+                int temp = data[j];
+                data[j] = data[j - 1];
+                data[j - 1] = temp;
+            }
+        }
+    }
+}
+
+// Fungsi bantu untuk menemukan indeks pertama kemunculan target menggunakan binary search.
+// Mengembalikan indeks jika ditemukan, atau -1 jika tidak.
+int find_first_occurrence(int data[], int s, int cari) {
+    int a = 0, b = s - 1;
+    int result = -1;
+    while (a <= b) {
+        int t = a + (b - a) / 2;
+        if (data[t] == cari) {
+            result = t;
+            b = t - 1;  // Cari lebih ke kiri untuk kemunculan pertama
+        } else if (data[t] < cari) {
+            a = t + 1;
+        } else {
+            b = t - 1;
+        }
+    }
+    return result;
+}
+
+// Fungsi bantu untuk menemukan indeks terakhir kemunculan target menggunakan binary search.
+// Mengembalikan indeks jika ditemukan, atau -1 jika tidak.
+int find_last_occurrence(int data[], int s, int cari) {
+    int a = 0, b = s - 1;
+    int result = -1;
+    while (a <= b) {
+        int t = a + (b - a) / 2;
+        if (data[t] == cari) {
+            result = t;
+            a = t + 1;  // Cari lebih ke kanan untuk kemunculan terakhir
+        } else if (data[t] < cari) {
+            a = t + 1;
+        } else {
+            b = t - 1;
+        }
+    }
+    return result;
+}
+
+// Fungsi utama untuk menghitung jumlah kemunculan target dalam array terurut data menggunakan binary search.
+// Mengembalikan jumlah kemunculan (0 jika tidak ada).
+int count_occurrences(int data[], int s, int cari) {
+    if (s == 0) {
+        return 0;
+    }
+    int first = find_first_occurrence(data, s, cari);
+    if (first == -1) {
+        return 0;
+    }
+    int last = find_last_occurrence(data, s, cari);
+    return last - first + 1;
+}
+
+int main() {
+    int data[8] = {1, 13, 2, 10, 2, 1, 10, 10};  // Ubah 2.5 ke 2 untuk int
+    int s = 8;
+    
+    // Sort array agar terurut (diperlukan untuk binary search)
+    bubble_sort(data, s);
+    
+    // Cetak array setelah sort 
+    cout << "Array setelah sorting: ";
+    for (int i = 0; i < s; i++) {
+        cout << data[i] << " ";
+    }
+    cout << endl;
+    
+    cout << "\nFrekuensi kemunculan setiap elemen:" << endl;
+    
+    // Array untuk melacak elemen yang sudah dihitung
+    bool counted[8] = {false};
+    
+    for (int i = 0; i < s; ++i) {
+        if (counted[i]) continue;  // Skip jika sudah dihitung
+        
+        int target = data[i];
+        int freq = count_occurrences(data, s, target);
+        
+        // Tandai semua kemunculan target sebagai sudah dihitung
+        for (int j = i; j < s; ++j) {
+            if (data[j] == target) {
+                counted[j] = true;
+            } else {
+                break;  // Karena terurut, tidak perlu lanjut
+            }
+        }
+        
+        cout << target << " ada " << freq << " kali" << endl;
+    }
+    
+    return 0;
+}
